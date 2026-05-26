@@ -9,6 +9,13 @@
             <i class="mdi mdi-nfc"></i>
         </span> Log Aktivitas NFC Vendor
     </h3>
+    <nav aria-label="breadcrumb">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item active" aria-current="page">
+                <span></span>Riwayat scan kartu NFC Vendor <i class="mdi mdi-alert-circle-outline icon-sm text-primary align-middle"></i>
+            </li>
+        </ul>
+    </nav>
 </div>
 
 @if(session('success'))
@@ -23,31 +30,54 @@
         <div class="card">
             <div class="card-body">
                 <h4 class="card-title">Riwayat Scan NFC Saya</h4>
+
+                {{-- Form Filter --}}
+                <form method="GET" action="{{ route('vendor.nfc.logs') }}" class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <label class="form-label">Tipe Log</label>
+                        <select name="tipe_log" class="form-select">
+                            <option value="">Semua</option>
+                            <option value="masuk" {{ request('tipe_log') == 'masuk' ? 'selected' : '' }}>Masuk</option>
+                            <option value="keluar" {{ request('tipe_log') == 'keluar' ? 'selected' : '' }}>Keluar</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Mulai</label>
+                        <input type="date" name="start_date" class="form-control" value="{{ request('start_date') }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Selesai</label>
+                        <input type="date" name="end_date" class="form-control" value="{{ request('end_date') }}">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-gradient-warning btn-sm">
+                            <i class="mdi mdi-filter"></i> Filter
+                        </button>
+                        <a href="{{ route('vendor.nfc.logs') }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="mdi mdi-refresh"></i> Reset
+                        </a>
+                    </div>
+                </form>
+
                 <div class="table-responsive">
-                    <table class="table table-striped">
+                    <table class="table table-striped table-hover">
                         <thead class="bg-light text-center">
                             <tr>
                                 <th>No</th>
                                 <th>Waktu</th>
                                 <th>Serial Number</th>
-                                <th>Status</th>
-                                <th>Pesan</th>
+                                <th>Nama</th>
+                                <th>Tipe Absen</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($logs as $index => $log)
                                 <tr>
                                     <td class="text-center">{{ $index + 1 }}</td>
-                                    <td>{{ $log->created_at->format('d/m/Y H:i:s') }}</td>
-                                    <td><span class="badge badge-warning">{{ $log->serial_number }}</span></td>
-                                    <td>
-                                        @if($log->status == 'success')
-                                            <span class="badge badge-success">Sukses</span>
-                                        @else
-                                            <span class="badge badge-danger">Gagal</span>
-                                        @endif
-                                    </td>
-                                    <td>{{ $log->message ?? '-' }}</td>
+                                    <td>{{ $log->formatted_scanned_at }}</td>
+                                    <td><span class="badge badge-warning">{{ $log->nfcTag->serial_number ?? '-' }}</span></td>
+                                    <td class="fw-bold">{{ $log->nfcTag->nama_pemilik ?? '-' }}</td>
+                                    <td class="text-center">{!! $log->type_badge !!}</td>
                                 </tr>
                             @empty
                                 <tr>
@@ -61,7 +91,7 @@
                     </table>
                 </div>
                 <div class="mt-3">
-                    {{ $logs->links() }}
+                    {{ $logs->appends(request()->query())->links() }}
                 </div>
             </div>
         </div>

@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'midtrans/callback',
         ]);
         $middleware->alias([
-            'role' => \App\Http\Middleware\EnsureUserIsAntrianAdmin::class,
+            'role'    => \App\Http\Middleware\EnsureUserHasRole::class,
             'hasRole' => \App\Http\Middleware\EnsureUserHasRole::class,
         ]);
     })

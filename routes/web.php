@@ -231,7 +231,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/tags/{nfcTag}/edit', [AdminNfcController::class, 'editTag'])->name('tags.edit');
         Route::put('/tags/{nfcTag}', [AdminNfcController::class, 'updateTag'])->name('tags.update');
         Route::delete('/tags/{nfcTag}', [AdminNfcController::class, 'destroyTag'])->name('tags.destroy');
-        Route::get('/logs', [NfcController::class, 'log'])->name('logs.index');
+        Route::get('/logs', [AdminNfcController::class, 'indexLogs'])->name('logs.index');
         Route::get('/logs/export', [AdminNfcController::class, 'exportLogs'])->name('logs.export');
     });
 

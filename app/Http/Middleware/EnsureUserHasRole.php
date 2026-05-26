@@ -11,26 +11,21 @@ class EnsureUserHasRole
 {
     /**
      * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     * @param  string  ...$roles
+     * Mendukung multiple roles, contoh: 'hasRole:admin,vendor'
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = Auth::user();
 
         if (!$user) {
-            if ($request->expectsJson()) {
-                return response()->json(['error' => 'Unauthorized'], 403);
-            }
-            return redirect('/');
+            return redirect('/')->with('error', 'Silakan login terlebih dahulu.');
         }
 
         if (!in_array($user->role, $roles)) {
             if ($request->expectsJson()) {
                 return response()->json(['error' => 'Unauthorized'], 403);
             }
-            return redirect('/');
+            return redirect('/')->with('error', 'Anda tidak punya akses ke halaman ini.');
         }
 
         return $next($request);

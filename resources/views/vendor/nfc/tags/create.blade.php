@@ -62,7 +62,7 @@
                         @enderror
                     </div>
 
-                    <input type="hidden" name="tipe" value="vendor">
+                    <input type="hidden" name="tipe" value="staff">
                     <input type="hidden" name="status" value="aktif">
 
                     <div class="mt-4">

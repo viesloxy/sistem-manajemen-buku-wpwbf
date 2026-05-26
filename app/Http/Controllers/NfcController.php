@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\NfcTag;
 use App\Models\AbsensiNfcLog;
+use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,15 +15,11 @@ class NfcController extends Controller
      */
     public function scan()
     {
-        if (!in_array(Auth::user()->role, ['admin', 'vendor'])) {
-            abort(403, 'Unauthorized');
-        }
-
         $recentScansQuery = AbsensiNfcLog::with(['nfcTag', 'user'])
             ->orderBy('scanned_at', 'desc')
             ->limit(10);
 
-        if (Auth::user()->role === 'vendor') {
+        if (Auth::user()->role === 'vendor' && Auth::user()->vendor_id) {
             $recentScansQuery->where('vendor_id', Auth::user()->vendor_id);
         }
 
@@ -63,7 +60,7 @@ class NfcController extends Controller
         $log = AbsensiNfcLog::create([
             'nfc_tag_id' => $tag->id,
             'user_id' => Auth::id(),
-            'vendor_id' => Auth::user()->role === 'vendor' ? Auth::user()->vendor_id : $tag->vendor_id,
+            'vendor_id' => (Auth::user()->role === 'vendor' && Auth::user()->vendor_id) ? Auth::user()->vendor_id : $tag->vendor_id,
             'tipe_log' => $tipeLog,
             'scanned_at' => now()
         ]);
@@ -90,7 +87,7 @@ class NfcController extends Controller
         $query = AbsensiNfcLog::with(['nfcTag', 'user', 'vendor'])
             ->orderBy('scanned_at', 'desc');
 
-        if ($user->role === 'vendor') {
+        if ($user->role === 'vendor' && $user->vendor_id) {
             $query->where('vendor_id', $user->vendor_id);
         }
 
@@ -106,8 +103,9 @@ class NfcController extends Controller
                   ->whereDate('scanned_at', '<=', $endDate);
         }
 
+        $vendors = Vendor::all();
         $logs = $query->paginate(20);
 
-        return view('nfc.logs.index', compact('logs'));
+        return view('nfc.logs.index', compact('logs', 'vendors'));
     }
 }
